@@ -38,7 +38,7 @@ targets:
     workspace:
       host: https://dbc-c8a422d0-f5ce.cloud.databricks.com
       # We explicitly deploy to /Workspace/Users/smriti.karna@outlook.com to make sure we only have a single copy.
-      root_path: /Workspace/Users/smriti.karna@outlook.com/.bundle/${bundle.name}/${bundle.target}
+      root_path: /Workspace/Databrick_project1
     variables:
       catalog: youtube_prod
       schema: prod
