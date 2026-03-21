@@ -1,0 +1,359 @@
+{
+  "datasets": [
+    {
+      "name": "8db5052d",
+      "displayName": "EarthQuake_Detail",
+      "queryLines": [
+        "select * from youtube_dev.silver.eathquake_data_final"
+      ]
+    },
+    {
+      "name": "00392b61",
+      "displayName": "EarthQuake_Type",
+      "queryLines": [
+        "select count(*) as total_magnitude_bucket, magnitude_bucket from (select case \r\n",
+        "       when mag < 2 then 'Micro (<2)' \r\n",
+        "       when mag BETWEEN 2 and 3 then 'Minor (2-3)' \r\n",
+        "       when mag BETWEEN 3 and 4 then 'Light (3-4)' \r\n",
+        "       ELSE 'Moderate+ (4+)' \r\n",
+        "       end as magnitude_bucket\r\n",
+        "       FROM silver.eathquake_data)\r\n",
+        "       group by magnitude_bucket "
+      ],
+      "catalog": "youtube_dev",
+      "schema": "default"
+    },
+    {
+      "name": "eb160036",
+      "displayName": "EarthQuake_Country",
+      "queryLines": [
+        "SELECT\r\n",
+        "  count(*) AS event_count,\r\n",
+        "  --CASE\r\n",
+        "  --  WHEN size(split(place, ', ')) = 1 THEN split(place, ', ')[0]\r\n",
+        "  --  ELSE split(place, ', ')[1]\r\n",
+        "  --END AS country\r\n",
+        "  --split(place, ', ')[1] AS country\r\n",
+        "  get(split(place, ', '), 1) AS country\r\n",
+        "FROM\r\n",
+        "  (\r\n",
+        "    SELECT\r\n",
+        "      time,\r\n",
+        "      title,\r\n",
+        "      mag,\r\n",
+        "      longitude,\r\n",
+        "      place,\r\n",
+        "      latitude\r\n",
+        "    FROM\r\n",
+        "      silver.eathquake_data_final\r\n",
+        "  )\r\n",
+        "GROUP BY\r\n",
+        "  country"
+      ],
+      "catalog": "youtube_dev",
+      "schema": "silver"
+    }
+  ],
+  "pages": [
+    {
+      "name": "f656325f",
+      "displayName": "EarthQuake",
+      "layout": [
+        {
+          "widget": {
+            "name": "84dbe098",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# <span style=\"font-size: 60px;line-height: 1.5;color: #00A972;\">EarthQuake Dashboard</span>"
+              ]
+            },
+            "specExtensions": {
+              "widgetBorderColor": {
+                "light": "#101010"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "earthquake-detail",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8db5052d",
+                  "fields": [
+                    {
+                      "name": "mag",
+                      "expression": "`mag`"
+                    },
+                    {
+                      "name": "place",
+                      "expression": "`place`"
+                    },
+                    {
+                      "name": "time",
+                      "expression": "`time`"
+                    },
+                    {
+                      "name": "tsunami",
+                      "expression": "`tsunami`"
+                    },
+                    {
+                      "name": "url",
+                      "expression": "`url`"
+                    },
+                    {
+                      "name": "alert",
+                      "expression": "`alert`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "EarthQuake Detail",
+                "showDescription": false
+              },
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "mag"
+                  },
+                  {
+                    "fieldName": "place"
+                  },
+                  {
+                    "fieldName": "time"
+                  },
+                  {
+                    "fieldName": "tsunami"
+                  },
+                  {
+                    "fieldName": "url"
+                  },
+                  {
+                    "fieldName": "alert"
+                  },
+                  {
+                    "fieldName": "status"
+                  }
+                ]
+              }
+            },
+            "specExtensions": {
+              "widgetBorderColor": {
+                "light": "#FF0000"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "map-view-earthquake-places",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8db5052d",
+                  "fields": [
+                    {
+                      "name": "latitude",
+                      "expression": "`latitude`"
+                    },
+                    {
+                      "name": "longitude",
+                      "expression": "`longitude`"
+                    },
+                    {
+                      "name": "tsunami",
+                      "expression": "`tsunami`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Map View of EarthQuake Places"
+              },
+              "mark": {
+                "size": -2
+              },
+              "widgetType": "symbol-map",
+              "encodings": {
+                "coordinates": {
+                  "latitude": {
+                    "fieldName": "latitude"
+                  },
+                  "longitude": {
+                    "fieldName": "longitude"
+                  }
+                },
+                "size": {
+                  "fieldName": "tsunami",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            },
+            "specExtensions": {
+              "widgetBorderColor": {
+                "light": "#FF0000"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "earthquake-magnitude",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "00392b61",
+                  "fields": [
+                    {
+                      "name": "total_magnitude_bucket",
+                      "expression": "`total_magnitude_bucket`"
+                    },
+                    {
+                      "name": "magnitude_bucket",
+                      "expression": "`magnitude_bucket`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "EarthQuake_Magnitude"
+              },
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "total_magnitude_bucket",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Total_Magnitude"
+                },
+                "color": {
+                  "fieldName": "magnitude_bucket",
+                  "displayName": "Bucket",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "countries-where-earthquake-happened",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "eb160036",
+                  "fields": [
+                    {
+                      "name": "event_count",
+                      "expression": "`event_count`"
+                    },
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Countries where EarthQuake Happened"
+              },
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "event_count",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Total_Places_EathQuake"
+                },
+                "color": {
+                  "fieldName": "country",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
