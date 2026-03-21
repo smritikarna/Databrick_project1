@@ -16,6 +16,8 @@ variables:
     description: The schema to use
   warehouse_id:
     description: WarehouseID
+  spn_id:
+    description: spn id
 
 targets:
   dev:
@@ -31,6 +33,8 @@ targets:
       catalog: youtube_dev
       schema: dev
       warehouse_id: e96f5bf31ccf3b88
+      spn_id: 11f91515-c208-46ea-bd26-0d9199510fa8
+
     presets:
       artifacts_dynamic_version: true
   prod:
@@ -43,6 +47,10 @@ targets:
       catalog: youtube_prod
       schema: prod
       warehouse_id: e96f5bf31ccf3b88
+      spn_id: 11f91515-c208-46ea-bd26-0d9199510fa8
+
     permissions:
       - user_name: smriti.karna@outlook.com
+        level: CAN_MANAGE
+      - group_name: earthquake_prod_writer
         level: CAN_MANAGE
